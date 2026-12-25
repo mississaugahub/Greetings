@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060b1f">
 <title>A Christmas card from Azim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#060b1f;color:#fff;font:19px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center;overflow-x:hidden}
+body{margin:0;min-height:100vh;background:#060b1f;color:#fff;font:500 22px/1.5 'Cormorant Garamond',Georgia,serif;text-align:center;overflow-x:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%}
 #scene{z-index:0}#fx{z-index:3;pointer-events:none}
 main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 18px}
 section{width:100%;max-width:440px}
-h1{margin:0 0 12px;line-height:1.25;font-size:32px;text-shadow:0 2px 18px #000}
+h1{font-family:'Great Vibes','Cormorant Garamond',cursive;font-weight:400;margin:0 0 12px;line-height:1.3;font-size:44px;text-shadow:0 2px 18px #000}
 button,input,textarea{font:inherit;border-radius:14px;border:1px solid #9b1c1c;padding:12px 20px}
 button{cursor:pointer;background:#9b1c1c;color:#fff}
 input,textarea{width:100%;margin:6px 0;background:#fff;color:#1c1c1c}
@@ -23,7 +25,10 @@ input,textarea{width:100%;margin:6px 0;background:#fff;color:#1c1c1c}
 #gift{display:block;margin:14px auto;width:190px;padding:0;background:none;border:0;filter:drop-shadow(0 0 30px #ffcf6a99);animation:float 3s ease-in-out infinite}
 #gift svg{width:100%;display:block}
 #gift.wob svg{animation:wob .5s}
-#hint{font-weight:600;text-shadow:0 2px 12px #000}
+.how{font-style:italic;font-weight:600;font-size:23px;padding:10px 18px;border-radius:40px;animation:pulse 1.8s ease-in-out infinite}
+#hint{display:inline-block;background:#000a;border:1px solid #f2c14e;color:#ffe9b0}
+.card .how{background:#f7ead0;color:#7a1414}
+@keyframes pulse{50%{transform:scale(1.04)}}
 #tree{display:block;width:230px;margin:6px auto}
 .bulb{cursor:pointer;fill:#8a8a8a;stroke:#fff;stroke-width:2}
 .bulb:focus:not(:focus-visible){outline:none}
@@ -47,11 +52,11 @@ input,textarea{width:100%;margin:6px 0;background:#fff;color:#1c1c1c}
 <h1 class="fade" style="animation-delay:.9s"><span class="to"></span>, something is waiting for you</h1>
 <div class="fade" style="animation-delay:1.8s">
 <button id="gift" aria-label="Open your present"><svg viewBox="0 0 120 120"><rect x="18" y="52" width="84" height="62" rx="6" fill="#b3202a"/><rect x="10" y="38" width="100" height="20" rx="5" fill="#d12c36"/><path d="M52 38h16v76H52z" fill="#f2c14e"/><path d="M60 38C40 8 14 24 36 36zM60 38C80 8 106 24 84 36z" fill="#f2c14e" stroke="#c99a2e" stroke-width="3"/></svg></button>
-<p id="hint" aria-live="polite"></p></div>
+<p id="hint" class="how" aria-live="polite"></p></div>
 </section>
 <section id="open" hidden><div class="card">
 <h1>Dear <span class="to"></span>,</h1><div id="msg"></div><p class="line"><em id="sig"></em></p>
-<p>Light up the tree. Each light holds a wish.</p>
+<p class="how" id="treehow">👇 Tap each light on the tree to reveal a wish</p>
 <svg id="tree" viewBox="0 0 200 230"><rect x="88" y="196" width="24" height="28" fill="#6b4423"/><path d="M100 26L150 90H128L170 146H142L188 204H12L58 146H30L72 90H50Z" fill="#14603f"/><path d="M100 4l6 14 15 1-12 10 4 15-13-8-13 8 4-15-12-10 15-1z" fill="#f2c14e"/></svg>
 <p id="wish" aria-live="polite"></p><button id="again">Watch again</button></div></section>
 <section id="make" hidden><div class="card"><h1>Make a card</h1>
@@ -97,14 +102,14 @@ function show(id){for(const s of ['closed','open','make'])$(s).hidden=s!==id;doc
 const wishes=['May your mornings be slow and your coffee hot.','May good news find you early this year.','May your work pay you back generously.','May your home stay full of laughter.','May you get real rest, without guilt.','May the people you love stay close.'];
 const spots=[[100,66,'#ff5a5f'],[82,112,'#f2c14e'],[122,126,'#7cc6ff'],[62,172,'#b98cff'],[104,168,'#ff8ad0'],[144,180,'#ffa23a']];
 let card,taps=0;
-function reset(){taps=0;$('hint').textContent='Tap the present 3 times to unwrap it';$('wish').textContent='';
+function reset(){taps=0;$('hint').textContent='👆 Tap the present 3 times to open it';$('wish').textContent='';$('treehow').textContent='👇 Tap each light on the tree to reveal a wish';
  document.querySelectorAll('.bulb').forEach(b=>b.remove());
  spots.forEach(([x,y,c],i)=>{const b=document.createElementNS('http://www.w3.org/2000/svg','circle');for(const [k,v] of Object.entries({cx:x,cy:y,r:13,class:'bulb',tabindex:0,role:'button','aria-label':'Light '+(i+1)}))b.setAttribute(k,v);b.style.setProperty('--c',c);
-  b.onclick=()=>{b.classList.add('on');play([[72+i*2,2]]);const all=document.querySelectorAll('.bulb.on').length===6;$('wish').textContent=wishes[i]+(all?' ✨ The whole tree is lit. Merry Christmas!':'');if(all)burst(180)};
+  b.onclick=()=>{b.classList.add('on');play([[72+i*2,2]]);const all=document.querySelectorAll('.bulb.on').length===6;$('wish').textContent=wishes[i]+(all?' ✨ The whole tree is lit. Merry Christmas!':'');const n=document.querySelectorAll('.bulb.on').length;$('treehow').textContent=all?'All six lights are on':'👇 '+(6-n)+' more to tap';if(all)burst(180)};
   b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick()}};$('tree').append(b)})}
 function reveal(){$('msg').textContent='';String(card.message).split(/\n\s*\n/).forEach((t,i)=>{const p=document.createElement('p');p.className='line';p.textContent=t;p.style.animationDelay=(.6+i*.9)+'s';$('msg').append(p)});$('sig').textContent=card.signature;$('sig').parentNode.style.animationDelay='3.2s';show('open')}
 $('gift').onclick=()=>{if(taps>=3)return;const b=$('gift');b.classList.remove('wob');void b.offsetWidth;b.classList.add('wob');taps++;
- if(taps<3){play([[60+taps*5,1]]);$('hint').textContent=taps===1?'It rattles… tap again':'Almost there…';return}
+ if(taps<3){play([[60+taps*5,1]]);$('hint').textContent=taps===1?'👆 Tap 2 more times':'👆 One last tap!';return}
  burst(260);play(jingle);setTimeout(reveal,550)};
 $('again').onclick=()=>{reset();show('closed')};
 $('copy').onclick=async()=>{const url=location.href.split('#')[0]+'#card='+enc({recipient:$('r').value.trim()||'friend',message:$('m').value,signature:$('s').value});
