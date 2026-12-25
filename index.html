@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Christmas card from Azim</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 0,#1d4a3c,#0b1f19);color:#f8f1e1;font:18px/1.6 Georgia,serif;text-align:center;overflow-x:hidden}
+main{width:min(88vw,460px);padding:32px 0;position:relative;z-index:1}
+h1{color:#e8c873;font-weight:400}
+button,input,textarea{font:inherit;border-radius:12px;border:1px solid #e8c873;padding:12px 18px;box-sizing:border-box}
+button{background:#e8c873;color:#132c24;cursor:pointer;margin:6px}
+input,textarea{width:100%;margin:6px 0;background:#0f2a22;color:inherit}
+#gift{font-size:110px;background:none;border:0}
+#msg{white-space:pre-wrap}
+#tree{display:flex;flex-direction:column;align-items:center}
+#tree div{display:flex;justify-content:center}
+#tree button{width:48px;height:48px;padding:0;margin:2px;border-radius:50%;background:#1f6b4a;border-color:#2f8a62}
+#tree button.on{background:#e8c873;box-shadow:0 0 18px #ffdf8a}
+#wish{min-height:3.2em;color:#e8c873}
+.wob{animation:wob .4s}
+@keyframes wob{25%{transform:rotate(-12deg) scale(1.08)}75%{transform:rotate(12deg) scale(1.15)}}
+.flake{position:fixed;top:-20px;animation:fall linear infinite;opacity:.7;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh)}}
+@media(prefers-reduced-motion:reduce){.flake{display:none}}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<section id="closed" hidden><h1><span class="to"></span>, something is waiting for you</h1><button id="gift" aria-label="Open your present">🎁</button><p id="hint" aria-live="polite">Tap the present 3 times to unwrap it</p></section>
+<section id="open" hidden><h1>Dear <span class="to"></span>,</h1><p id="msg"></p><p><em id="sig"></em></p><p>Light up the tree. Each light holds a wish.</p>
+<div id="tree"></div><p id="wish" aria-live="polite"></p><button id="again">Watch again</button></section>
+<section id="make" hidden><h1>Make a card</h1>
+<input id="r" placeholder="Recipient's name" maxlength="60">
+<textarea id="m" rows="5" maxlength="600">Merry Christmas!
+
+I hope today slows down long enough for you to enjoy it: good food, warm rooms and the people who make you laugh.
+
+Thank you for being part of my year. Here's to a 2027 that is kind to you.</textarea>
+<input id="s" value="Azim" maxlength="80">
+<button id="copy">Create &amp; copy link</button><p id="status"></p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+function show(id){for(const s of ['closed','open','make'])$(s).hidden=s!==id}
+function tune(){try{const a=new AudioContext();[64,64,64,64,64,64,64,67,60,62,64].forEach((n,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.3+([2,5].filter(x=>i>x).length*.3);o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
+function load(){let c;try{c=dec(new URLSearchParams(location.hash.slice(1)).get('card'))}catch(e){}
+ if(!c){show('make');return}
+ document.querySelectorAll('.to').forEach(e=>e.textContent=c.recipient);$('msg').textContent=c.message;$('sig').textContent=c.signature;reset();show('closed')}
+const wishes=['May your mornings be slow and your coffee hot.','May good news find you early this year.','May your work pay you back generously.','May your home stay full of laughter.','May you get real rest, without guilt.','May the people you love stay close.'];
+let taps=0,lit=0;
+function reset(){taps=lit=0;$('hint').textContent='Tap the present 3 times to unwrap it';$('wish').textContent='';$('tree').textContent='';
+ let i=0;for(const n of [1,2,3]){const row=document.createElement('div');for(let j=0;j<n;j++){const b=document.createElement('button'),w=wishes[i++];b.setAttribute('aria-label','Light '+i);
+ b.onclick=()=>{if(!b.classList.contains('on')){b.classList.add('on');lit++}$('wish').textContent=lit===6?w+' ✨ The whole tree is lit. Merry Christmas!':w};row.append(b)}$('tree').append(row)}}
+$('gift').onclick=()=>{const g=$('gift');g.classList.remove('wob');void g.offsetWidth;g.classList.add('wob');
+ if(++taps<3){$('hint').textContent=taps===1?'It rattles… tap again':'Almost there…';return}show('open');tune()};
+$('again').onclick=()=>{reset();show('closed')};
+$('copy').onclick=async()=>{const url=location.href.split('#')[0]+'#card='+enc({recipient:$('r').value.trim()||'friend',message:$('m').value,signature:$('s').value});
+ try{await navigator.clipboard.writeText(url);$('status').textContent='Link copied.'}catch(e){$('status').textContent=url;$('status').style.wordBreak='break-all'}};
+for(let i=0;i<35;i++){const f=document.createElement('span');f.className='flake';f.textContent='❄';f.style.cssText=`left:${Math.random()*100}vw;font-size:${8+Math.random()*14}px;animation-duration:${6+Math.random()*9}s;animation-delay:-${Math.random()*12}s`;document.body.append(f)}
+addEventListener('hashchange',load);load();
+</script>
+</body>
+</html>
