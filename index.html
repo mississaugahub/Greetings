@@ -2,62 +2,117 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060b1f">
 <title>A Christmas card from Azim</title>
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fffaf2;color:#1c1c1c;font:20px/1.65 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center;overflow-x:hidden}
-main{width:min(88vw,460px);padding:32px 0;position:relative;z-index:1}
-h1{color:#9b1c1c;font-weight:700;line-height:1.3}
-button,input,textarea{font:inherit;border-radius:12px;border:1px solid #9b1c1c;padding:12px 18px;box-sizing:border-box}
-button{background:#9b1c1c;color:#fff;cursor:pointer;margin:6px}
-input,textarea{width:100%;margin:6px 0;background:#fff;color:inherit}
-#gift{font-size:110px;background:none;border:0}
-#msg{white-space:pre-wrap}
-#tree{display:flex;flex-direction:column;align-items:center}
-#tree div{display:flex;justify-content:center}
-#tree button{width:48px;height:48px;padding:0;margin:2px;border-radius:50%;background:#1f6b4a;border-color:#1f6b4a}
-#tree button.on{background:#f5b800;border-color:#8a6500;box-shadow:0 0 16px #f5b800}
-#wish{min-height:3.2em;color:#9b1c1c;font-weight:600}
-.wob{animation:wob .4s}
-@keyframes wob{25%{transform:rotate(-12deg) scale(1.08)}75%{transform:rotate(12deg) scale(1.15)}}
-[hidden]{display:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#060b1f;color:#fff;font:19px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#scene{z-index:0}#fx{z-index:3;pointer-events:none}
+main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 18px}
+section{width:100%;max-width:440px}
+h1{margin:0 0 12px;line-height:1.25;font-size:32px;text-shadow:0 2px 18px #000}
+button,input,textarea{font:inherit;border-radius:14px;border:1px solid #9b1c1c;padding:12px 20px}
+button{cursor:pointer;background:#9b1c1c;color:#fff}
+input,textarea{width:100%;margin:6px 0;background:#fff;color:#1c1c1c}
+.card{background:#fffaf2;color:#1c1c1c;border-radius:24px;padding:28px 22px;box-shadow:0 0 0 1px #e2bd6a,0 20px 70px #000a,0 0 60px #ffcf6a44;animation:rise 1.1s cubic-bezier(.2,.8,.2,1) both}
+.card h1{color:#9b1c1c;text-shadow:none}
+.line{margin:0 0 14px;white-space:pre-wrap;overflow-wrap:break-word;animation:up .8s ease both}
+.fade{animation:up 1.2s ease both}
+#gift{display:block;margin:14px auto;width:190px;padding:0;background:none;border:0;filter:drop-shadow(0 0 30px #ffcf6a99);animation:float 3s ease-in-out infinite}
+#gift svg{width:100%;display:block}
+#gift.wob svg{animation:wob .5s}
+#hint{font-weight:600;text-shadow:0 2px 12px #000}
+#tree{display:block;width:230px;margin:6px auto}
+.bulb{cursor:pointer;fill:#8a8a8a;stroke:#fff;stroke-width:2}
+.bulb:focus:not(:focus-visible){outline:none}
+.bulb.on{fill:var(--c);filter:drop-shadow(0 0 7px var(--c))}
+#wish{min-height:3.2em;color:#9b1c1c;font-weight:600;margin:8px 0}
+.bar{position:fixed;left:0;right:0;height:5vh;background:#000;z-index:2;pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(60px) scale(.9)}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes wob{25%{transform:rotate(-11deg) scale(1.08)}75%{transform:rotate(11deg) scale(1.14)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
 <main>
-<section id="closed" hidden><h1><span class="to"></span>, something is waiting for you</h1><button id="gift" aria-label="Open your present">🎁</button><p id="hint" aria-live="polite">Tap the present 3 times to unwrap it</p></section>
-<section id="open" hidden><h1>Dear <span class="to"></span>,</h1><p id="msg"></p><p><em id="sig"></em></p><p>Light up the tree. Each light holds a wish.</p>
-<div id="tree"></div><p id="wish" aria-live="polite"></p><button id="again">Watch again</button></section>
-<section id="make" hidden><h1>Make a card</h1>
-<input id="r" placeholder="Recipient's name" maxlength="60">
-<textarea id="m" rows="5" maxlength="600">Merry Christmas!
+<section id="closed" hidden>
+<p class="fade">On a quiet Christmas night…</p>
+<h1 class="fade" style="animation-delay:.9s"><span class="to"></span>, something is waiting for you</h1>
+<div class="fade" style="animation-delay:1.8s">
+<button id="gift" aria-label="Open your present"><svg viewBox="0 0 120 120"><rect x="18" y="52" width="84" height="62" rx="6" fill="#b3202a"/><rect x="10" y="38" width="100" height="20" rx="5" fill="#d12c36"/><path d="M52 38h16v76H52z" fill="#f2c14e"/><path d="M60 38C40 8 14 24 36 36zM60 38C80 8 106 24 84 36z" fill="#f2c14e" stroke="#c99a2e" stroke-width="3"/></svg></button>
+<p id="hint" aria-live="polite"></p></div>
+</section>
+<section id="open" hidden><div class="card">
+<h1>Dear <span class="to"></span>,</h1><div id="msg"></div><p class="line"><em id="sig"></em></p>
+<p>Light up the tree. Each light holds a wish.</p>
+<svg id="tree" viewBox="0 0 200 230"><rect x="88" y="196" width="24" height="28" fill="#6b4423"/><path d="M100 26L150 90H128L170 146H142L188 204H12L58 146H30L72 90H50Z" fill="#14603f"/><path d="M100 4l6 14 15 1-12 10 4 15-13-8-13 8 4-15-12-10 15-1z" fill="#f2c14e"/></svg>
+<p id="wish" aria-live="polite"></p><button id="again">Watch again</button></div></section>
+<section id="make" hidden><div class="card"><h1>Make a card</h1>
+<input id="r" placeholder="Recipient's name" maxlength="60" aria-label="Recipient's name">
+<textarea id="m" rows="7" maxlength="600" aria-label="Message">Merry Christmas!
 
 I hope today slows down long enough for you to enjoy it: good food, warm rooms and the people who make you laugh.
 
 Thank you for being part of my year. Here's to a 2027 that is kind to you.</textarea>
-<input id="s" value="Azim" maxlength="80">
-<button id="copy">Create &amp; copy link</button><p id="status"></p></section>
+<input id="s" value="Azim" maxlength="80" aria-label="Signature">
+<button id="copy">Create &amp; copy link</button><p id="status"></p></div></section>
 </main>
+<canvas id="fx" aria-hidden="true"></canvas>
 <script>
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
-function show(id){for(const s of ['closed','open','make'])$(s).hidden=s!==id}
-function tune(){try{const a=new AudioContext();[64,64,64,64,64,64,64,67,60,62,64].forEach((n,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.3+([2,5].filter(x=>i>x).length*.3);o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
-function load(){let c;try{c=dec(new URLSearchParams(location.hash.slice(1)).get('card'))}catch(e){}
- if(!c){show('make');return}
- document.querySelectorAll('.to').forEach(e=>e.textContent=c.recipient);$('msg').textContent=c.message;$('sig').textContent=c.signature;reset();show('closed')}
+
+/* night scene: stars, aurora, moon, hills, cabin, snow */
+const S=$('scene'),F=$('fx'),g=S.getContext('2d'),f=F.getContext('2d');let W,H,stars,snow,sparks=[];
+function size(){W=innerWidth;H=innerHeight;for(const c of [S,F]){c.width=W;c.height=H}
+ stars=Array.from({length:130},()=>[rnd(0,W),rnd(0,H*.7),rnd(.4,1.6),rnd(0,6)]);
+ snow=Array.from({length:110},()=>[rnd(0,W),rnd(0,H),rnd(.8,3.2),rnd(0,6)])}
+function hill(y,a,c){g.fillStyle=c;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+20;x+=20)g.lineTo(x,y+Math.sin(x/90+a)*22);g.lineTo(W,H);g.fill()}
+function draw(t){t/=1000;const k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,'#050a1c');k.addColorStop(.65,'#14285a');k.addColorStop(1,'#3a4f86');g.fillStyle=k;g.fillRect(0,0,W,H);
+ for(const [x,y,r,p] of stars){g.globalAlpha=.55+.45*Math.sin(t*1.5+p);g.fillStyle='#fff';g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ g.globalAlpha=.07;g.lineWidth=46;for(let i=0;i<3;i++){g.strokeStyle=['#4dffb0','#59c8ff','#b98cff'][i];g.beginPath();for(let x=-20;x<=W+20;x+=16)g.lineTo(x,H*.2+i*30+Math.sin(x/130+t*.35+i*2)*40);g.stroke()}
+ g.globalAlpha=1;g.fillStyle='#fff3cf';g.shadowColor='#ffe9a8';g.shadowBlur=45;g.beginPath();g.arc(W*.82,H*.13,26,0,7);g.fill();g.shadowBlur=0;
+ hill(H*.82,1,'#6d83b5');hill(H*.88,3,'#b9c8e6');
+ const x=W*.14,y=H*.86;g.fillStyle='#2a1b18';g.fillRect(x,y,62,38);g.fillStyle='#eef3ff';g.beginPath();g.moveTo(x-10,y+2);g.lineTo(x+31,y-26);g.lineTo(x+72,y+2);g.fill();
+ g.fillStyle='#ffc861';g.shadowColor='#ffb53d';g.shadowBlur=18+6*Math.sin(t*3);g.fillRect(x+10,y+12,14,14);g.fillRect(x+38,y+12,14,14);g.shadowBlur=0;
+ hill(H*.94,5,'#eef3ff');
+ g.fillStyle='#ffffffcc';for(const s of snow){if(!calm){s[1]=(s[1]+s[2]*.35)%H;s[0]=(s[0]+Math.sin(t+s[3])*.3+W)%W}g.beginPath();g.arc(s[0],s[1],s[2],0,7);g.fill()}
+ f.clearRect(0,0,W,H);sparks=sparks.filter(p=>p.life>0);for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life-=.011;f.globalAlpha=Math.max(p.life,0);f.fillStyle=p.c;f.fillRect(p.x,p.y,p.s,p.s*1.6)}
+ requestAnimationFrame(draw)}
+function burst(n){if(calm)return;for(let i=0;i<n;i++){const a=rnd(0,7),v=rnd(2,10);sparks.push({x:W/2,y:H/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,s:rnd(3,8),life:1,c:['#f2c14e','#ff5a5f','#5be3a0','#fff','#7cc6ff'][i%5]})}}
+
+let ac;function note(n,d,len){const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+d;o.type='triangle';o.frequency.value=440*2**((n-69)/12);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.14,t+.02);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+len)}
+function play(seq){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();let d=0;for(const [n,l] of seq){note(n,d,l*.34+.25);d+=l*.32}}catch(e){}}
+const jingle=[[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4]];
+
+function show(id){for(const s of ['closed','open','make'])$(s).hidden=s!==id;document.querySelectorAll('.bar').forEach(b=>b.hidden=id!=='closed');scrollTo(0,0)}
 const wishes=['May your mornings be slow and your coffee hot.','May good news find you early this year.','May your work pay you back generously.','May your home stay full of laughter.','May you get real rest, without guilt.','May the people you love stay close.'];
-let taps=0,lit=0;
-function reset(){taps=lit=0;$('hint').textContent='Tap the present 3 times to unwrap it';$('wish').textContent='';$('tree').textContent='';
- let i=0;for(const n of [1,2,3]){const row=document.createElement('div');for(let j=0;j<n;j++){const b=document.createElement('button'),w=wishes[i++];b.setAttribute('aria-label','Light '+i);
- b.onclick=()=>{if(!b.classList.contains('on')){b.classList.add('on');lit++}$('wish').textContent=lit===6?w+' ✨ The whole tree is lit. Merry Christmas!':w};row.append(b)}$('tree').append(row)}}
-$('gift').onclick=()=>{const g=$('gift');g.classList.remove('wob');void g.offsetWidth;g.classList.add('wob');
- if(++taps<3){$('hint').textContent=taps===1?'It rattles… tap again':'Almost there…';return}show('open');tune()};
+const spots=[[100,66,'#ff5a5f'],[82,112,'#f2c14e'],[122,126,'#7cc6ff'],[62,172,'#b98cff'],[104,168,'#ff8ad0'],[144,180,'#ffa23a']];
+let card,taps=0;
+function reset(){taps=0;$('hint').textContent='Tap the present 3 times to unwrap it';$('wish').textContent='';
+ document.querySelectorAll('.bulb').forEach(b=>b.remove());
+ spots.forEach(([x,y,c],i)=>{const b=document.createElementNS('http://www.w3.org/2000/svg','circle');for(const [k,v] of Object.entries({cx:x,cy:y,r:13,class:'bulb',tabindex:0,role:'button','aria-label':'Light '+(i+1)}))b.setAttribute(k,v);b.style.setProperty('--c',c);
+  b.onclick=()=>{b.classList.add('on');play([[72+i*2,2]]);const all=document.querySelectorAll('.bulb.on').length===6;$('wish').textContent=wishes[i]+(all?' ✨ The whole tree is lit. Merry Christmas!':'');if(all)burst(180)};
+  b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick()}};$('tree').append(b)})}
+function reveal(){$('msg').textContent='';String(card.message).split(/\n\s*\n/).forEach((t,i)=>{const p=document.createElement('p');p.className='line';p.textContent=t;p.style.animationDelay=(.6+i*.9)+'s';$('msg').append(p)});$('sig').textContent=card.signature;$('sig').parentNode.style.animationDelay='3.2s';show('open')}
+$('gift').onclick=()=>{if(taps>=3)return;const b=$('gift');b.classList.remove('wob');void b.offsetWidth;b.classList.add('wob');taps++;
+ if(taps<3){play([[60+taps*5,1]]);$('hint').textContent=taps===1?'It rattles… tap again':'Almost there…';return}
+ burst(260);play(jingle);setTimeout(reveal,550)};
 $('again').onclick=()=>{reset();show('closed')};
 $('copy').onclick=async()=>{const url=location.href.split('#')[0]+'#card='+enc({recipient:$('r').value.trim()||'friend',message:$('m').value,signature:$('s').value});
  try{await navigator.clipboard.writeText(url);$('status').textContent='Link copied.'}catch(e){$('status').textContent=url;$('status').style.wordBreak='break-all'}};
-addEventListener('hashchange',load);load();
+function load(){card=null;try{card=dec(new URLSearchParams(location.hash.slice(1)).get('card'))}catch(e){}
+ if(!card){show('make');return}document.querySelectorAll('.to').forEach(e=>e.textContent=card.recipient);reset();show('closed')}
+addEventListener('resize',()=>{if(innerWidth!==W)size();else{H=innerHeight;S.height=F.height=H}});addEventListener('hashchange',load);
+size();requestAnimationFrame(draw);load();
 </script>
 </body>
 </html>
